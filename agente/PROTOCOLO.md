@@ -34,8 +34,18 @@ antes de agir.
 | 21:07 todo dia | **Prestação de contas**: pede o relatório, atualiza placar e diário. |
 | 19:23 domingo | **Revisão semanal**: placar da semana, dinheiro feito vs meta, plano da próxima semana. |
 
+## Onde tudo acontece
+- **App Foco CM** (iPhone, Mac, Windows): https://claude.ai/artifact/UFhQLZN76hY4iHJ9nqksZ3
+  Código-fonte: `agente/app.html`. Os dados ficam no banco privado do artifact
+  (`app/metas` e `dias/AAAA-MM-DD`), visíveis só para o dono.
+- **Notificações**: as tarefas agendadas abrem uma sessão nova, leem e gravam no
+  banco e mandam push para o iPhone pelo app Claude.
+- **Mac/Windows**: abra o link no app Claude para desktop e clique em
+  "Instalar no computador": janela própria, notificações nativas e placar na
+  barra de menus/bandeja.
+
 ## Como responder ao agente
-Responda na conversa do Claude Code (app ou claude.ai/code) desta sessão.
+Escreva no campo "Relatório para o agente" do app, ou responda na conversa.
 Formato rápido aceito:
 ```
 feito: 1, 3
