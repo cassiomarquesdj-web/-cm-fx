@@ -1,0 +1,23 @@
+name: foco_cm
+description: "Foco CM - agente de cobrança pessoal: prioridades, foco, prazos e notificações."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_local_notifications: 19.5.0
+  timezone: ^0.10.1
+  flutter_timezone: 4.1.1
+  shared_preferences: 2.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 4.0.0
+
+flutter:
+  uses-material-design: true
