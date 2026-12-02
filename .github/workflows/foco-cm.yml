@@ -1,0 +1,100 @@
+name: Foco CM - apps
+
+on:
+  push:
+    paths:
+      - 'foco_app/**'
+      - '.github/workflows/foco-cm.yml'
+  workflow_dispatch:
+
+env:
+  FLUTTER_VERSION: 3.24.5
+
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: foco_app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}' }
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  android:
+    needs: teste
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: foco_app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}' }
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FocoCM-Android
+          path: foco_app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+  iphone:
+    needs: teste
+    runs-on: macos-latest
+    defaults: { run: { working-directory: foco_app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}' }
+      - run: flutter pub get
+      - name: Build iOS (sem assinatura - assinar ao instalar)
+        run: flutter build ios --release --no-codesign
+      - name: Empacotar .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry FocoCM.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FocoCM-iPhone-ipa
+          path: foco_app/FocoCM.ipa
+          if-no-files-found: error
+
+  mac:
+    needs: teste
+    runs-on: macos-latest
+    defaults: { run: { working-directory: foco_app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}' }
+      - run: flutter pub get
+      - run: flutter build macos --release
+      - name: Empacotar .zip
+        run: cd "build/macos/Build/Products/Release" && ditto -c -k --keepParent "Foco CM.app" "$GITHUB_WORKSPACE/FocoCM-Mac.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FocoCM-Mac
+          path: FocoCM-Mac.zip
+          if-no-files-found: error
+
+  windows:
+    needs: teste
+    runs-on: windows-latest
+    defaults: { run: { working-directory: foco_app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}' }
+      - run: flutter pub get
+      - run: flutter build windows --release
+      - name: Empacotar .zip
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath "$env:GITHUB_WORKSPACE/FocoCM-Windows.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FocoCM-Windows
+          path: FocoCM-Windows.zip
+          if-no-files-found: error
