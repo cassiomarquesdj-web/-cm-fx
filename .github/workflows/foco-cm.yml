@@ -98,3 +98,32 @@ jobs:
           name: FocoCM-Windows
           path: FocoCM-Windows.zip
           if-no-files-found: error
+
+  publicar:
+    needs: [android, iphone, mac, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - run: ls -la dist
+      - name: Publicar na Release "foco-cm-latest"
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: foco-cm-latest
+          target_commitish: ${{ github.sha }}
+          name: Foco CM (última versão)
+          prerelease: true
+          make_latest: false
+          body: |
+            Builds do Foco CM gerados automaticamente a partir de ${{ github.sha }}.
+            - FocoCM.ipa: iPhone (instalar com Sideloadly no Windows ou pelo Xcode no Mac)
+            - FocoCM-Windows.zip: Windows (descompacte e rode foco_cm.exe)
+            - FocoCM-Mac.zip: Mac
+            - app-release.apk: Android
+          files: |
+            dist/FocoCM.ipa
+            dist/FocoCM-Windows.zip
+            dist/FocoCM-Mac.zip
+            dist/app-release.apk
