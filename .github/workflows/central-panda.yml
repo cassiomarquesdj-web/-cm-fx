@@ -1,0 +1,46 @@
+name: Central do Panda - iPhone
+
+on:
+  push:
+    paths:
+      - 'central_app/**'
+      - '.github/workflows/central-panda.yml'
+  workflow_dispatch:
+
+jobs:
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    defaults: { run: { working-directory: central_app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - run: flutter pub get
+      - run: flutter test
+      - name: Build iOS (sem assinatura - assinar ao instalar)
+        run: flutter build ios --release --no-codesign
+      - name: Empacotar .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry CentralPanda.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CentralPanda-iPhone-ipa
+          path: central_app/CentralPanda.ipa
+          if-no-files-found: error
+      - name: Publicar na Release "central-panda-latest"
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: central-panda-latest
+          target_commitish: ${{ github.sha }}
+          name: Central do Panda (última versão)
+          prerelease: true
+          make_latest: false
+          body: |
+            App da Central do Panda gerado a partir de ${{ github.sha }}.
+            - CentralPanda.ipa: iPhone (instalar com Sideloadly no Windows)
+          files: central_app/CentralPanda.ipa
