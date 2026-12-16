@@ -30,9 +30,25 @@ Kit completo para lançar e operar um canal dark (sem rosto) de **finanças e ec
 6. **Publicação**: título + thumbnail testados, descrição com fontes e aviso.
 7. **Análise semanal**: retenção, CTR, RPM; ajuste a pauta.
 
-## Rodar o exemplo
+## ⚡ Publicar amanhã de manhã (EP001 pronto)
+1. Abra `videos/ep001/publicacao/PUBLICAR.md` — título, descrição com capítulos, tags, comentário fixado e horários.
+2. Envie `videos/ep001/long/ep001_long.mp4` + `legenda.srt` + `thumb_A.png`; **agende para 12:00** (Qui 17/12).
+3. Envie `short1` (agendar 07:30) e `short2` (agendar 19:30) — textos em `SHORTS.md`.
+4. Leia `docs/03-compliance.md` e `docs/06-revisao-ceptica-ep001.md`. **Recomendado: regrave a narração com sua voz.**
+
+## Produzir novos episódios
+```bash
+pip install edge-tts matplotlib pillow   # + ffmpeg
+# crie episodes/ep002.py (copie ep001.py), depois:
+python3 tools/produce.py ep002 long short1 short2
+python3 tools/thumbnail.py saida.png "TOPO" "NÚMERO" "BASE"
+python3 tools/make_publish.py ep002
+```
+Os dados vêm da API do Banco Central (`data/`, séries SGS). Voz: edge-tts (pt-BR-AntonioNeural); troque em `FORMATS`.
+
+## Rodar o exemplo antigo (montagem simples)
 ```bash
 cd canal-dark
-python3 tools/build_video.py --audio videos/ep001/narracao.mp3 (gere com edge-tts ou grave; não versionado) --images videos/ep001/imagens --srt videos/ep001/legenda.srt --out videos/ep001/ep001.mp4
+python3 tools/build_video.py --audio narracao.mp3 --images pasta_imagens --srt legenda.srt --out saida.mp4
 ```
 Requer `ffmpeg`.
